@@ -31,6 +31,7 @@
 public class BruteCollinearPoints {
 
     // TODO: add your instance variables here
+    int numPoints;
 
     /**
      * Finds all line segments containing 4 points.
@@ -39,8 +40,20 @@ public class BruteCollinearPoints {
      * @throws IllegalArgumentException if points is null, contains null,
      *         or contains a repeated point
      */
+    LineSegment[] copy;
     public BruteCollinearPoints(Point[] points) {
         // TODO
+        numPoints = points.length;
+        copy = new LineSegment[numPoints];
+        for (int i = 0; i < points.length-3; i++){
+            for (int j = 0; j < points.length-2; j++){
+                for (int k = 0; k < points.length-1; k++){
+                    for (int l = 0; l < points.length; l++){
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -48,7 +61,7 @@ public class BruteCollinearPoints {
      */
     public int numberOfSegments() {
         // TODO: replace this line with your code
-        return 0;
+        return numPoints;
     }
 
     /**
@@ -56,6 +69,6 @@ public class BruteCollinearPoints {
      */
     public LineSegment[] segments() {
         // TODO: replace this line with your code
-        return new LineSegment[0];
+        return copy;
     }
 }
