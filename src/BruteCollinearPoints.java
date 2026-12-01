@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+
 /******************************************************************************
  *  BruteCollinearPoints.java                         *** STUDENT FILE ***
  *
@@ -40,16 +43,35 @@ public class BruteCollinearPoints {
      * @throws IllegalArgumentException if points is null, contains null,
      *         or contains a repeated point
      */
-    LineSegment[] copy;
-    public BruteCollinearPoints(Point[] points) {
+    ArrayList<LineSegment> segments;
+    int counter = 0;
+    public BruteCollinearPoints(Point[] points) throws IllegalArgumentException{
         // TODO
+        if (points == null) {throw new IllegalArgumentException();}
         numPoints = points.length;
-        copy = new LineSegment[numPoints];
-        for (int i = 0; i < points.length-3; i++){
-            for (int j = 0; j < points.length-2; j++){
-                for (int k = 0; k < points.length-1; k++){
-                    for (int l = 0; l < points.length; l++){
-                        break;
+        segments = new ArrayList<>();
+        Point[] copy = new Point[points.length];
+        for (int a = 0; a < points.length; a++){
+            if (points[a] == null) throw new IllegalArgumentException();
+            else copy[a] = points[a];
+        }
+        Arrays.sort(copy);
+        for (int b = 0; b < copy.length; b++){
+            if (b < copy.length-1 && copy[b].compareTo(copy[b+1]) == 0) throw new IllegalArgumentException();
+        }
+        for (int i = 0; i < copy.length-3; i++){
+            for (int j = i+1; j < copy.length-2; j++){
+                double sij = copy[i].slopeTo(copy[j]);
+                for (int k = j+1; k < copy.length-1; k++){
+                    double sjk = copy[j].slopeTo(copy[k]);
+                    if (sij == sjk) {
+                        for (int l = k+1; l < copy.length; l++){
+                            double skl = copy[k].slopeTo(copy[l]);
+                            if (skl == sij) {
+                                segments.add(new LineSegment(copy[i], copy[l]));
+                                counter++;
+                            }
+                        }
                     }
                 }
             }
@@ -61,7 +83,7 @@ public class BruteCollinearPoints {
      */
     public int numberOfSegments() {
         // TODO: replace this line with your code
-        return numPoints;
+        return counter;
     }
 
     /**
@@ -69,6 +91,10 @@ public class BruteCollinearPoints {
      */
     public LineSegment[] segments() {
         // TODO: replace this line with your code
-        return copy;
+        LineSegment[] lines = new LineSegment[segments.size()];
+        for (int i = 0; i < lines.length; i ++){
+            lines[i] = segments.removeFirst();
+        }
+        return lines;
     }
 }
