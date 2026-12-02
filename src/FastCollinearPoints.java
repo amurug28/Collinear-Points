@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+
 /******************************************************************************
  *  FastCollinearPoints.java                          *** STUDENT FILE ***
  *
@@ -52,8 +55,49 @@ public class FastCollinearPoints {
      * @throws IllegalArgumentException if points is null, contains null,
      *         or contains a repeated point
      */
+    ArrayList<LineSegment> segments = new ArrayList<>();
     public FastCollinearPoints(Point[] points) {
-        // TODO
+        if (points == null) throw new IllegalArgumentException();
+
+        Point[] copy = new Point[points.length];
+        for (int i = 0; i < points.length; i++) {
+            if (points[i] == null) throw new IllegalArgumentException();
+            copy[i] = points[i];
+        }
+
+        Arrays.sort(copy);
+        for (int i = 0; i < copy.length - 1; i++) {
+            if (copy[i].compareTo(copy[i + 1]) == 0) {
+                throw new IllegalArgumentException();
+            }
+        }
+
+        for (int k = 0; k < copy.length; k++) {
+            Point origin = copy[k];
+            // Clone the coordinate-sorted array so ties preserve natural order
+            Point[] bySlope = copy.clone();
+            Arrays.sort(bySlope, origin.slopeOrder());
+
+            // bySlope[0] is always 'origin' (-Infinity slope), so start at 1
+            int j = 1;
+            while (j < bySlope.length) {
+                int end = j + 1;
+                double targetSlope = origin.slopeTo(bySlope[j]);
+
+                while (end < bySlope.length && Double.compare(origin.slopeTo(bySlope[end]), targetSlope) == 0) {
+                    end++;
+                }
+
+                // (end - j) is the number of points matching targetSlope (excluding origin)
+                // Because bySlope was cloned from coordinate-sorted 'copy',
+                // bySlope[j] is the smallest point in the streak and bySlope[end - 1] is the largest.
+                if (end - j >= 3 && origin.compareTo(bySlope[j]) < 0) {
+                    segments.add(new LineSegment(origin, bySlope[end - 1]));
+                }
+
+                j = end; // Jump past this collinear streak
+            }
+        }
     }
 
     /**
@@ -61,7 +105,7 @@ public class FastCollinearPoints {
      */
     public int numberOfSegments() {
         // TODO: replace this line with your code
-        return 0;
+        return segments().length;
     }
 
     /**
@@ -69,6 +113,10 @@ public class FastCollinearPoints {
      */
     public LineSegment[] segments() {
         // TODO: replace this line with your code
-        return new LineSegment[0];
+        LineSegment[] lines = new LineSegment[segments.size()];
+        for (int i = 0; i < lines.length; i ++){
+            lines[i] = segments.removeFirst();
+        }
+        return lines;
     }
 }
