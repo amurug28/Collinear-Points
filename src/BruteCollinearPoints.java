@@ -91,10 +91,7 @@ public class BruteCollinearPoints {
      */
     public LineSegment[] segments() {
         // TODO: replace this line with your code
-        LineSegment[] lines = new LineSegment[segments.size()];
-        for (int i = 0; i < lines.length; i ++){
-            lines[i] = segments.removeFirst();
-        }
-        return lines;
+        LineSegment[] LINES = segments.toArray(new LineSegment[segments.size()]);
+        return LINES;
     }
 }
